@@ -2,9 +2,7 @@
 
 A looping road scene with a bus, parallax scenery and night lights. The sky follows the real time of day and the scenery follows the season, using only CSS and a small script.
 
-**Live demo:** TODO add link · try `?time=night&season=winter`
-
-<!-- TODO: add a screenshot or GIF, e.g. docs/demo.gif -->
+**Live demo:** https://m-ali-raza.github.io/Truck-Animation.github.io/ · try `?time=night&season=winter`
 
 ## Features
 
@@ -25,7 +23,7 @@ HTML5, CSS3 (custom properties, container query units, `mask-image`), vanilla Ja
 ## Run it
 
 ```bash
-git clone TODO-your-repo-url
+git clone https://github.com/M-Ali-Raza/Truck-Animation.github.io
 cd animated-bus
 npx serve .     # or open index.html
 ```
