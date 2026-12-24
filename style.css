@@ -1,0 +1,121 @@
+:root {
+    /* All image filenames live here. Change a name here if your file is called something else. */
+    --img-bus: url('bus.png');
+    --img-wheel: url('wheel.png');
+--img-road: url('road.jpg');
+--img-sky-morning: url('sky-morning.jpg');
+--img-sky-day: url('sky-day.jpg');
+--img-sky-evening: url('sky-evening.jpg');
+--img-sky-night: url('sky-night.jpg');
+--img-autumn: url('autumn.png');
+    --img-winter: url('winter.png');
+    --img-spring: url('spring.png');
+    --img-summer: url('summer.png');
+
+    --road-h: 20vh;       /* road strip height */
+    --field-h: 48vh;      /* scenery height */
+    --bus-w: clamp(300px, 32vw, 460px); /* bus.png is 400x400, bus art fills part of it */
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body { overflow: hidden; background: #000; }
+
+.scene { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
+
+/* Sky, picked by data-time */
+.sky { position: absolute; inset: 0; background: center / cover no-repeat; }
+.scene[data-time="morning"] .sky { background-image: var(--img-sky-morning); }
+.scene[data-time="day"] .sky     { background-image: var(--img-sky-day); }
+.scene[data-time="evening"] .sky { background-image: var(--img-sky-evening); }
+.scene[data-time="night"] .sky   { background-image: var(--img-sky-night); }
+
+/* Scrolling strips. JS fills them with tiles; every second tile is mirrored so the joins always match.
+   The strip slides exactly two tiles (--shift) and repeats, so there is no jump. */
+.strip { position: absolute; left: 0; display: flex; width: max-content; animation: slide linear infinite; will-change: transform; }
+.strip .tile { flex: none; height: 100%; background: center bottom / 100% 100% no-repeat; }
+.strip .tile:nth-child(even) { transform: scaleX(-1); }
+@keyframes slide { to { transform: translateX(calc(-1 * var(--shift, 0px))); } }
+
+/* Scenery: bottom edge sits on the top of the road. --ratio is image width/height, --drop is empty space below the art. */
+.field { height: var(--field-h); bottom: calc(var(--road-h) - 1px - var(--field-h) * var(--drop, 0)); }
+.field .tile { width: calc(var(--field-h) * var(--ratio, 1.8)); }
+.scene[data-season="winter"] { --ratio: 1.652; --drop: 0; } /* 626x379, trees end 90px above the bottom edge */
+.scene[data-season="spring"] { --ratio: 1.523; --drop: 0; }      /* 617x405 */
+.scene[data-season="summer"] { --ratio: 1.981; --drop: 0; }      /* 626x316 */
+.scene[data-season="autumn"] { --ratio: 1.799; --drop: 0; }      /* 626x348 */
+.scene[data-season="winter"] .field .tile { background-image: var(--img-winter); }
+.scene[data-season="spring"] .field .tile { background-image: var(--img-spring); }
+.scene[data-season="summer"] .field .tile { background-image: var(--img-summer); }
+.scene[data-season="autumn"] .field .tile { background-image: var(--img-autumn); }
+/* automn.png has its tree canopy cut flat at the top edge: fade it out instead of showing a hard line */
+.scene[data-season="autumn"] .field .tile {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 16%);
+}
+
+/* Road: unnamed.jpg is 512x128, so a tile is 4x as wide as it is tall */
+.track { bottom: 0; height: var(--road-h); }
+.track .tile { width: calc(var(--road-h) * 4); background-image: var(--img-road); background-position: center; }
+
+.dim { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity 1s; pointer-events: none; }
+.scene[data-time="night"] .dim { opacity: 0.4; }
+
+/* Bus: a square box matching bus.png (400x400). Everything inside is placed in % of that box.
+   Wheels touch the road about 17% up from its bottom edge; the bus art stops 31.75% above the bottom of its box. */
+.bus {
+    position: absolute;
+    left: clamp(0px, 10vw, 160px);
+    bottom: calc(var(--road-h) * 0.17 - var(--bus-w) * 0.3175);
+    width: var(--bus-w);
+    aspect-ratio: 1;
+    container-type: inline-size;
+    background: var(--img-bus) center / 100% 100% no-repeat;
+    animation: shake 0.3s linear infinite;
+}
+
+/* Wheel photos cover the bus's drawn wheels exactly: centres (117, 253.5) and (310.5, 253.5) in the 400px image */
+.wheel {
+    position: absolute; top: 57.9%; width: 11%; aspect-ratio: 1;
+    background: var(--img-wheel) center / contain no-repeat;
+    animation: spin 0.22s linear infinite;
+}
+.wheel.back  { left: 23.75%; }
+.wheel.front { left: 72.1%; }
+
+/* Lights: positions measured on bus.png, hidden by day */
+.light {
+    position: absolute; top: 37.75%;
+    background: yellow;
+    box-shadow: 0 0 1.4cqw yellow;
+    border-radius: 1.2cqw;
+    opacity: 0;
+    transition: opacity 1s;
+}
+.scene[data-time="night"] .light { opacity: 1; }
+.front-glass { left: 71.5%; width: 3.25%; height: 8.25%; }
+.door   { width: 5%; height: 20.4%; }
+.door1  { left: 63.3%; }
+.door2  { left: 57.8%; }
+.window { width: 8.5%; height: 8.4%; }
+.w1 { left: 45.3%; }
+.w2 { left: 35.3%; }
+.w3 { left: 25.75%; }
+.w4 { left: 15.6%; }
+.headlight { top: 52.75%; left: 86.75%; width: 2.75%; height: 3.75%; box-shadow: 3.5cqw 0 6.5cqw 2.5cqw yellow; }
+
+.sound {
+    position: absolute; top: 12px; right: 12px;
+    padding: 8px 14px; border: 0; border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6); color: #fff;
+    font: 600 0.9rem system-ui, Arial, sans-serif; cursor: pointer;
+}
+.sound:hover { background: rgba(0, 0, 0, 0.8); }
+.sound:focus-visible { outline: 3px solid #f6c744; outline-offset: 2px; }
+
+@keyframes spin  { to { transform: rotate(360deg); } }
+@keyframes shake { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(3px); } }
+
+/* Reduced motion: stop only the bus shake; the scenery and wheels are the point of the page */
+@media (prefers-reduced-motion: reduce) {
+    .bus { animation: none; }
+}
